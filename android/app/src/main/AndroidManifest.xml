@@ -1,5 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.tiktok_flutter">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Necessária para o Firestore, carregamento de imagens e reprodução de vídeo pela rede. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
    <application
         android:label="tiktok_flutter"
         android:name="${applicationName}"
