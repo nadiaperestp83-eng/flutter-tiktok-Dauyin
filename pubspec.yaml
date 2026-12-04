@@ -22,6 +22,12 @@ dependencies:
   # Pinado em v2 (^2.x nunca resolve a 3.0.0): a v3 saiu em nov/2026 e a v2
   # segue recebendo correções, então fica estável sem precisar migrar agora.
   supabase_flutter: ^2.18.3
+  image_picker: ^1.1.2
+  # video_compress original está sem release desde fev/2025 (170+ issues
+  # abertas) e não suporta o toolchain atual. video_compress_next é a
+  # continuação mantida, com a MESMA API (import compatível) e suporte
+  # nativo a AGP 9 / Flutter atual.
+  video_compress_next: ^0.1.0
 
 dev_dependencies:
   flutter_test:
