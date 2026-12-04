@@ -19,8 +19,6 @@ dependencies:
   get_it: ^7.1.4
   stacked: ^3.5.0
   cached_network_image: ^3.4.1
-  firebase_core: ^5.2.0
-  cloud_firestore: ^7.2.0
   # Pinado em v2 (^2.x nunca resolve a 3.0.0): a v3 saiu em nov/2026 e a v2
   # segue recebendo correções, então fica estável sem precisar migrar agora.
   supabase_flutter: ^2.18.3
