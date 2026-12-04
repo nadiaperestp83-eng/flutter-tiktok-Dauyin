@@ -46,7 +46,9 @@ class Video {
   }
 
   Future<Null> loadController() async {
-    controller = VideoPlayerController.network(url);
+    // VideoPlayerController.network(url) foi removido do pacote video_player;
+    // o substituto oficial é networkUrl(Uri).
+    controller = VideoPlayerController.networkUrl(Uri.parse(url));
     await controller?.initialize();
     controller?.setLooping(true);
   }
