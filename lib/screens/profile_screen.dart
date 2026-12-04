@@ -1,8 +1,37 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:tiktok_flutter/services/auth_service.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  ProfileScreen({Key? key}) : super(key: key);
+
+  final _authService = AuthService();
+
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sair da conta'),
+        content: const Text('Tem certeza que deseja sair?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Sair'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _authService.signOut();
+      // O StreamBuilder no main.dart detecta o logout e volta pro AuthScreen
+      // sozinho, não precisa navegar manualmente daqui.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +52,13 @@ class ProfileScreen extends StatelessWidget {
                     "Salvador Valverde",
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
-                  Icon(Icons.more_horiz)
+                  Builder(
+                    builder: (context) => IconButton(
+                      icon: const Icon(Icons.logout),
+                      tooltip: 'Sair da conta',
+                      onPressed: () => _confirmSignOut(context),
+                    ),
+                  ),
                 ],
               ),
             ),
