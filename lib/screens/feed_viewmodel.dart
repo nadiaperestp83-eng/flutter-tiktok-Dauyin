@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:tiktok_flutter/data/videos_firebase.dart';
+import 'package:tiktok_flutter/data/videos_supabase.dart';
 import 'package:stacked/stacked.dart';
 import 'package:video_player/video_player.dart';
 
