@@ -24,17 +24,14 @@ jobs:
           channel: 'stable'
           cache: true
 
-      # O plugin google-services.json precisa deste arquivo em android/app/.
-      # Guarde o conteúdo do seu google-services.json em Base64 num secret do
-      # repositório chamado GOOGLE_SERVICES_JSON_BASE64 (veja instruções).
-      - name: Create google-services.json from secret
-        run: echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 --decode > android/app/google-services.json
-
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
