@@ -12,42 +12,38 @@ class Video {
 
   VideoPlayerController? controller;
 
-  Video(
-      {required this.id,
-      required this.user,
-      required this.userPic,
-      required this.videoTitle,
-      required this.songName,
-      required this.likes,
-      required this.comments,
-      required this.url});
+  Video({
+    required this.id,
+    required this.user,
+    required this.userPic,
+    required this.videoTitle,
+    required this.songName,
+    required this.likes,
+    required this.comments,
+    required this.url,
+  });
 
-  Video.fromJson(Map<dynamic, dynamic> json)
-      : id = json['id'],
-        user = json['user'],
-        userPic = json['user_pic'],
-        videoTitle = json['video_title'],
-        songName = json['song_name'],
-        likes = json['likes'],
-        comments = json['comments'],
-        url = json['url'];
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['user'] = this.user;
-    data['user_pic'] = this.userPic;
-    data['video_title'] = this.videoTitle;
-    data['song_name'] = this.songName;
-    data['likes'] = this.likes;
-    data['comments'] = this.comments;
-    data['url'] = this.url;
-    return data;
+  /// Monta um Video a partir de uma linha da tabela `videos` do Supabase,
+  /// já com o relacionamento `profiles` (username, avatar_url) embutido
+  /// pelo join feito em VideosAPI.getVideoList().
+  factory Video.fromSupabaseRow(Map<String, dynamic> row) {
+    final profile = row['profiles'] as Map<String, dynamic>?;
+    return Video(
+      id: row['id'].toString(),
+      user: (profile?['username'] as String?) ?? 'usuário',
+      userPic: (profile?['avatar_url'] as String?) ?? '',
+      videoTitle: (row['caption'] as String?) ?? '',
+      // A tabela `videos` não guarda nome de música; os vídeos aqui são
+      // sempre do próprio usuário, então mostramos um rótulo fixo
+      // (igual o TikTok faz com "Som original").
+      songName: 'Som original',
+      likes: (row['likes_count'] ?? 0).toString(),
+      comments: (row['comments_count'] ?? 0).toString(),
+      url: row['video_url'] as String,
+    );
   }
 
   Future<Null> loadController() async {
-    // VideoPlayerController.network(url) foi removido do pacote video_player;
-    // o substituto oficial é networkUrl(Uri).
     controller = VideoPlayerController.networkUrl(Uri.parse(url));
     await controller?.initialize();
     controller?.setLooping(true);
