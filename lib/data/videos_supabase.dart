@@ -17,6 +17,12 @@ class VideosAPI {
     listVideos = await getVideoList();
   }
 
+  /// Igual a load(), mas aguardável — usado depois de publicar um vídeo novo
+  /// pra recarregar o feed antes de notificar a UI.
+  Future<void> refresh() async {
+    listVideos = await getVideoList();
+  }
+
   Future<List<Video>> getVideoList({int limit = 20}) async {
     final rows = await _client
         .from('videos')
