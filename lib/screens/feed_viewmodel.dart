@@ -39,6 +39,12 @@ class FeedViewModel extends BaseViewModel {
     }
   }
 
+  /// Chamado pela CreateVideoScreen depois de publicar com sucesso.
+  Future<void> refreshVideos() async {
+    await videoSource?.refresh();
+    notifyListeners();
+  }
+
   void setActualScreen(index) {
     actualScreen = index;
     if (index == 0) {
