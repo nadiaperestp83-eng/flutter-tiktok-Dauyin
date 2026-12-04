@@ -1,6 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Necessária para o Firestore, carregamento de imagens e reprodução de vídeo pela rede. -->
+    <!-- Necessária para o Supabase, carregamento de imagens e reprodução de vídeo pela rede. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Gravar vídeo (CreateVideoScreen: câmera + áudio). -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Escolher vídeo da galeria. Android 13+ usa as duas de cima; as de
+         baixo cobrem versões mais antigas (ignoradas a partir da API 33). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32"/>
    <application
         android:label="tiktok_flutter"
         android:name="${applicationName}"
