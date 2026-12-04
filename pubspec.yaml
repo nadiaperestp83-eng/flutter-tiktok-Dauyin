@@ -16,7 +16,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   video_player: ^2.9.2
-  get_it: ^7.1.4
+  get_it: ^8.3.0
   stacked: ^3.5.0
   cached_network_image: ^3.4.1
   # Pinado em v2 (^2.x nunca resolve a 3.0.0): a v3 saiu em nov/2026 e a v2
