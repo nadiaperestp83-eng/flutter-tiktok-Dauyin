@@ -13,6 +13,7 @@ Future<void> main() async {
   await Firebase.initializeApp();
 
   // Conexão com Supabase: login/cadastro e, na próxima etapa, upload de vídeos.
+  SupabaseConfig.assertConfigured();
   await Supabase.initialize(
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey,
