@@ -42,8 +42,6 @@ android {
 
     defaultConfig {
         applicationId "com.example.tiktok_flutter"
-        // Precisa bater com o pacote registrado no app Android do Firebase
-        // ao gerar o google-services.json (veja instruções).
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
@@ -56,6 +54,16 @@ android {
             // Por enquanto assina com a chave de debug, só para o build completar.
             signingConfig signingConfigs.debug
         }
+    }
+
+    lint {
+        // lintVitalAnalyzeRelease está travando com um bug interno do próprio
+        // Lint (NoSuchMethodError em List.removeLast ao analisar o
+        // image_picker_android) — não é um problema do nosso código, é um bug
+        // conhecido dessa versão do Lint. Desativa a checagem automática no
+        // release pra não travar o build por causa disso.
+        checkReleaseBuilds false
+        abortOnError false
     }
 }
 
