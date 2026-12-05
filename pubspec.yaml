@@ -36,6 +36,12 @@ dependencies:
   hive_ce: ^2.24.0
   hive_ce_flutter: ^2.4.0
   share_plus: ^13.3.0
+  # Sucessor mantido do ffmpeg_kit_flutter (descontinuado em 2025) — usado
+  # pra aplicar filtro de cor e mixar música de fundo no vídeo final.
+  ffmpeg_kit_flutter_new: ^6.0.0-beta.1
+  path_provider: ^2.1.4
+  # Escolher um áudio já existente na biblioteca/arquivos do próprio usuário.
+  file_picker: ^13.3.2
 
 dev_dependencies:
   flutter_test:
