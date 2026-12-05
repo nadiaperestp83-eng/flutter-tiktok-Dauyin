@@ -41,7 +41,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Future<void> _load() async {
-    final results = await Future.wait([
+    final results = await Future.wait<dynamic>([
       _service.getProfileCounts(widget.userId),
       _service.getVideosByUser(widget.userId),
       _service.isFollowing(widget.userId),
