@@ -37,7 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final uid = _social.currentUserId;
     if (uid == null) return;
 
-    final results = await Future.wait([
+    final results = await Future.wait<dynamic>([
       _client.from('profiles').select('username, avatar_url').eq('id', uid).single(),
       _social.getProfileCounts(uid),
       _social.getVideosByUser(uid),
