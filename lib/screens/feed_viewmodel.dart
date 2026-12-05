@@ -11,8 +11,62 @@ class FeedViewModel extends BaseViewModel {
 
   int actualScreen = 0;
 
+  /// true enquanto a primeira busca do feed está em andamento (sem nada em
+  /// cache ainda pra mostrar). A UI usa isso pra diferenciar "carregando" de
+  /// "deu erro" de "está vazio mesmo".
+  bool isLoadingFeed = true;
+
+  /// Mensagem de erro da última tentativa de carregar o feed, se houver.
+  /// Fica null quando carrega com sucesso.
+  String? feedError;
+
   FeedViewModel() {
+    // Síncrono: se havia cache do Hive, videoSource.listVideos já nasce
+    // preenchido aqui, então _bootstrap() já consegue carregar o vídeo 0/1
+    // na hora, sem esperar a rede.
     videoSource = VideosAPI();
+    _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
+    if (videoSource!.listVideos.isEmpty) {
+      // Primeira vez (sem cache ainda): não tem o que mostrar, então espera
+      // a resposta do Supabase antes de tentar carregar qualquer vídeo.
+      await ensureFeedLoaded();
+    } else {
+      isLoadingFeed = false;
+      // Já tem cache pra mostrar: atualiza em paralelo, sem travar a tela,
+      // e notifica quando a versão fresca chegar.
+      refreshVideos();
+    }
+    await loadVideo(0);
+    await loadVideo(1);
+    notifyListeners();
+  }
+
+  /// Busca o feed do Supabase se ainda não tiver nada carregado — com
+  /// tratamento de erro de verdade. Antes, uma falha na primeira tentativa
+  /// (ex.: sem internet no instante exato em que o app abriu) deixava a
+  /// tela presa em preto pra sempre, porque só havia UMA tentativa, feita
+  /// uma única vez no construtor. Chame isto de novo (ex.: ao reabrir o
+  /// app, ou um botão de "tentar de novo") pra repetir a tentativa.
+  Future<void> ensureFeedLoaded() async {
+    if (videoSource!.listVideos.isNotEmpty) {
+      isLoadingFeed = false;
+      return;
+    }
+    isLoadingFeed = true;
+    feedError = null;
+    notifyListeners();
+    try {
+      await videoSource!.refresh();
+      feedError = null;
+    } catch (e) {
+      feedError = 'Não foi possível carregar o feed. Toque para tentar de novo.';
+    } finally {
+      isLoadingFeed = false;
+      notifyListeners();
+    }
   }
 
   changeVideo(index) async {
@@ -33,15 +87,30 @@ class FeedViewModel extends BaseViewModel {
 
   void loadVideo(int index) async {
     if (videoSource!.listVideos.length > index) {
-      await videoSource!.listVideos[index].loadController();
-      videoSource!.listVideos[index].controller?.play();
+      final video = videoSource!.listVideos[index];
+      // Evita recriar o controller se ele já foi carregado (ex.: _bootstrap
+      // chamando de novo depois de um refresh em paralelo).
+      if (video.controller == null) {
+        await video.loadController();
+      }
+      video.controller?.play();
       notifyListeners();
     }
   }
 
-  /// Chamado pela CreateVideoScreen depois de publicar com sucesso.
+  /// Chamado pela CreateVideoScreen depois de publicar com sucesso, e
+  /// internamente pelo _bootstrap() pra atualizar o feed em segundo plano.
   Future<void> refreshVideos() async {
-    await videoSource?.refresh();
+    try {
+      await videoSource?.refresh();
+      feedError = null;
+    } catch (e) {
+      // Se já havia vídeos na tela, mantém eles visíveis mesmo se essa
+      // atualização específica falhar — só avisa se o feed estiver vazio.
+      if (videoSource?.listVideos.isEmpty ?? true) {
+        feedError = 'Não foi possível atualizar o feed. Toque para tentar de novo.';
+      }
+    }
     notifyListeners();
   }
 
@@ -49,6 +118,14 @@ class FeedViewModel extends BaseViewModel {
     actualScreen = index;
     if (index == 0) {
       SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+      // Toda vez que volta pra Home, confere se o feed não ficou vazio por
+      // causa de alguma falha anterior — se estiver, tenta de novo sozinho.
+      if (videoSource!.listVideos.isEmpty) {
+        ensureFeedLoaded().then((_) {
+          loadVideo(0);
+          loadVideo(1);
+        });
+      }
     } else {
       SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
     }
