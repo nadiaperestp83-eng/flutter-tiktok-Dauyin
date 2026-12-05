@@ -85,7 +85,7 @@ class FeedViewModel extends BaseViewModel {
     print(index);
   }
 
-  void loadVideo(int index) async {
+  Future<void> loadVideo(int index) async {
     if (videoSource!.listVideos.length > index) {
       final video = videoSource!.listVideos[index];
       // Evita recriar o controller se ele já foi carregado (ex.: _bootstrap
