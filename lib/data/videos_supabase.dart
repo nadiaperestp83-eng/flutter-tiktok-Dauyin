@@ -1,7 +1,11 @@
 import 'package:hive_ce/hive_ce.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:tiktok_flutter/data/video.dart';
-import 'package:tiktok_flutter/main.dart' show feedCacheBoxName;
+
+/// Nome da box do Hive onde o feed fica cacheado — a mesma que main.dart abre
+/// com Hive.openBox(feedCacheBoxName) antes do app subir. Declarada aqui (e
+/// não importada de main.dart) pra não criar import circular.
+const feedCacheBoxName = 'feed_cache';
 
 /// Substitui o antigo lib/data/videos_firebase.dart.
 /// Busca o feed direto da tabela `videos` do Supabase (sql/supabase_setup.sql),
