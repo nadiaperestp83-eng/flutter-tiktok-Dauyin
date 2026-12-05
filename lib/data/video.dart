@@ -2,6 +2,7 @@ import 'package:video_player/video_player.dart';
 
 class Video {
   String id;
+  String userId;
   String user;
   String userPic;
   String videoTitle;
@@ -14,6 +15,7 @@ class Video {
 
   Video({
     required this.id,
+    required this.userId,
     required this.user,
     required this.userPic,
     required this.videoTitle,
@@ -30,6 +32,7 @@ class Video {
     final profile = row['profiles'] as Map<String, dynamic>?;
     return Video(
       id: row['id'].toString(),
+      userId: row['user_id'].toString(),
       user: (profile?['username'] as String?) ?? 'usuário',
       userPic: (profile?['avatar_url'] as String?) ?? '',
       videoTitle: (row['caption'] as String?) ?? '',
