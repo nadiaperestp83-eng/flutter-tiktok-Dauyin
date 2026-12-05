@@ -19,16 +19,28 @@ class FeedScreen extends StatefulWidget {
   _FeedScreenState createState() => _FeedScreenState();
 }
 
-class _FeedScreenState extends State<FeedScreen> {
+class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
   final locator = GetIt.instance;
   final feedViewModel = GetIt.instance<FeedViewModel>();
+
   @override
   void initState() {
-    // O próprio FeedViewModel já cuida de carregar o vídeo 0/1 assim que o
-    // feed (cache ou rede) estiver pronto — ver _bootstrap() em
-    // feed_viewmodel.dart. Chamar loadVideo aqui de novo, antes dos dados
-    // chegarem, era a causa do vídeo ficar preso em "Loading".
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Se o app foi reaberto (processo pode ter sido recriado pelo Android
+    // ao voltar da segunda plano) e o feed está vazio, tenta carregar de
+    // novo sozinho — em vez de deixar a tela preta esperando alguém postar
+    // um vídeo pra "destravar".
+    if (state == AppLifecycleState.resumed) {
+      feedViewModel.ensureFeedLoaded().then((_) {
+        feedViewModel.loadVideo(0);
+        feedViewModel.loadVideo(1);
+      });
+    }
   }
 
   @override
@@ -59,6 +71,12 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Widget feedVideos() {
+    final videos = feedViewModel.videoSource?.listVideos ?? <Video>[];
+
+    if (videos.isEmpty) {
+      return _feedEmptyState();
+    }
+
     return Stack(
       children: [
         PageView.builder(
@@ -66,15 +84,15 @@ class _FeedScreenState extends State<FeedScreen> {
             initialPage: 0,
             viewportFraction: 1,
           ),
-          itemCount: feedViewModel.videoSource?.listVideos.length,
+          itemCount: videos.length,
           onPageChanged: (index) {
-            index = index % (feedViewModel.videoSource!.listVideos.length);
+            index = index % videos.length;
             feedViewModel.changeVideo(index);
           },
           scrollDirection: Axis.vertical,
           itemBuilder: (context, index) {
-            index = index % (feedViewModel.videoSource!.listVideos.length);
-            return videoCard(feedViewModel.videoSource!.listVideos[index]);
+            index = index % videos.length;
+            return videoCard(videos[index]);
           },
         ),
         SafeArea(
@@ -109,6 +127,56 @@ class _FeedScreenState extends State<FeedScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Substitui o antigo "preto sem nada" por três estados distintos:
+  /// carregando, deu erro (com botão pra tentar de novo) e vazio de
+  /// verdade (ninguém postou ainda).
+  Widget _feedEmptyState() {
+    if (feedViewModel.isLoadingFeed) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
+    }
+
+    if (feedViewModel.feedError != null) {
+      return Center(
+        child: GestureDetector(
+          onTap: () {
+            feedViewModel.ensureFeedLoaded().then((_) {
+              feedViewModel.loadVideo(0);
+              feedViewModel.loadVideo(1);
+            });
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.refresh, color: Colors.white54, size: 40),
+                const SizedBox(height: 12),
+                Text(
+                  feedViewModel.feedError!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white54),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(32),
+        child: Text(
+          'Nenhum vídeo ainda. Seja o primeiro a publicar!',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white54),
+        ),
+      ),
     );
   }
 
@@ -151,8 +219,8 @@ class _FeedScreenState extends State<FeedScreen> {
               )
             : Container(
                 color: Colors.black,
-                child: Center(
-                  child: Text("Loading"),
+                child: const Center(
+                  child: CircularProgressIndicator(color: Colors.white54),
                 ),
               ),
         Column(
@@ -175,6 +243,7 @@ class _FeedScreenState extends State<FeedScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     feedViewModel.controller?.dispose();
     super.dispose();
   }
