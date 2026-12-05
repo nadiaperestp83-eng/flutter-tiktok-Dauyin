@@ -28,6 +28,14 @@ dependencies:
   # continuação mantida, com a MESMA API (import compatível) e suporte
   # nativo a AGP 9 / Flutter atual.
   video_compress_next: ^0.1.0
+  # Tela de gravação própria (estilo TikTok), em vez de abrir a câmera nativa.
+  camera: ^0.11.0
+  # hive/hive_flutter originais estão abandonados; hive_ce é a continuação
+  # mantida, com a mesma API — usado pra cachear o feed e evitar recarregar
+  # tudo do zero toda vez que a tela abre.
+  hive_ce: ^2.24.0
+  hive_ce_flutter: ^2.4.0
+  share_plus: ^13.3.0
 
 dev_dependencies:
   flutter_test:
