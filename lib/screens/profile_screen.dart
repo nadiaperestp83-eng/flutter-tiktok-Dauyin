@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:tiktok_flutter/screens/video_preview_screen.dart';
 import 'package:tiktok_flutter/services/auth_service.dart';
 import 'package:tiktok_flutter/services/social_service.dart';
 
@@ -193,12 +194,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       itemCount: _videos.length,
       itemBuilder: (context, index) {
-        final thumb = _videos[index]['thumbnail_url'] as String?;
-        return Container(
-          color: Colors.black12,
-          child: (thumb != null && thumb.isNotEmpty)
-              ? CachedNetworkImage(imageUrl: thumb, fit: BoxFit.cover)
-              : const Icon(Icons.videocam, color: Colors.black26),
+        final item = _videos[index];
+        final thumb = item['thumbnail_url'] as String?;
+        final videoUrl = item['video_url'] as String?;
+        return GestureDetector(
+          onTap: videoUrl == null
+              ? null
+              : () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => VideoPreviewScreen(
+                        videoUrl: videoUrl,
+                        caption: item['caption'] as String?,
+                      ),
+                    ),
+                  ),
+          child: Container(
+            color: Colors.black12,
+            child: (thumb != null && thumb.isNotEmpty)
+                ? CachedNetworkImage(imageUrl: thumb, fit: BoxFit.cover)
+                : const Icon(Icons.videocam, color: Colors.black26),
+          ),
         );
       },
     );
