@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:tiktok_flutter/screens/create_video_screen.dart';
+import 'package:tiktok_flutter/screens/record_video_screen.dart';
 import 'package:tiktok_flutter/screens/feed_viewmodel.dart';
 import 'package:tiktok_flutter/utils/tik_tok_icons_icons.dart';
 import 'package:get_it/get_it.dart';
@@ -67,7 +67,7 @@ class BottomBar extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const CreateVideoScreen()),
+                  MaterialPageRoute(builder: (_) => const RecordVideoScreen()),
                 ),
                 child: customCreateIcon,
               ),
