@@ -46,6 +46,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Gera o ícone do app (todas as densidades) a partir de assets/icon/icon.png.
+  flutter_launcher_icons: ^0.14.3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -62,3 +64,13 @@ flutter:
     - family:  TikTokIcons
       fonts:
        - asset: assets/fonts/TikTokIcons.ttf
+
+# Configuração do flutter_launcher_icons (roda com `dart run flutter_launcher_icons`).
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 24
+  # Ícone adaptativo (Android 8+): fundo sólido + a imagem por cima, igual
+  # ao visual com cantos arredondados que você mandou.
+  adaptive_icon_background: "#8A2387"
+  adaptive_icon_foreground: "assets/icon/icon.png"
