@@ -24,8 +24,14 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Rebrand (TikTok Flutter -> Shots., com.shotsbr.labs)
+        run: bash scripts/rebrand.sh
+
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Generate app icon
+        run: dart run flutter_launcher_icons
 
       - name: Build release APK
         run: |
@@ -36,5 +42,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tiktok-flutter-release-apk
+          name: shots-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
