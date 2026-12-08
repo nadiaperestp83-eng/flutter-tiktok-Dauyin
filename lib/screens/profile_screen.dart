@@ -1,13 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:tiktok_flutter/screens/settings_screen.dart';
 import 'package:tiktok_flutter/screens/video_preview_screen.dart';
-import 'package:tiktok_flutter/services/auth_service.dart';
 import 'package:tiktok_flutter/services/social_service.dart';
 
 /// Perfil do usuário LOGADO: dados reais (username/avatar), contagens reais
-/// (seguindo/seguidores/curtidas) e os vídeos que ele mesmo publicou, além
-/// do botão de logout.
+/// (seguindo/seguidores/curtidas) e os vídeos que ele mesmo publicou. O
+/// logout mora na SettingsScreen agora (ícone de engrenagem aqui no topo),
+/// igual ao padrão do TikTok.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
 
@@ -16,7 +17,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final _authService = AuthService();
   final _social = SocialService();
   final _client = Supabase.instance.client;
 
@@ -58,32 +58,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
-  Future<void> _confirmSignOut(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Sair da conta'),
-        content: const Text('Tem certeza que deseja sair?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Sair'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true) {
-      await _authService.signOut();
-      // O StreamBuilder no main.dart detecta o logout e volta pro AuthScreen
-      // sozinho, não precisa navegar manualmente daqui.
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -109,11 +83,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             style: const TextStyle(
                                 fontSize: 15, fontWeight: FontWeight.bold),
                           ),
-                          Builder(
-                            builder: (context) => IconButton(
-                              icon: const Icon(Icons.logout),
-                              tooltip: 'Sair da conta',
-                              onPressed: () => _confirmSignOut(context),
+                          IconButton(
+                            icon: const Icon(Icons.settings_outlined),
+                            tooltip: 'Configurações e privacidade',
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const SettingsScreen(),
+                              ),
                             ),
                           ),
                         ],
