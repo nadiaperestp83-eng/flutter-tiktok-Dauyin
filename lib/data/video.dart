@@ -1,4 +1,5 @@
 import 'package:video_player/video_player.dart';
+import 'package:tiktok_flutter/services/video_cache_service.dart';
 
 class Video {
   String id;
@@ -47,7 +48,13 @@ class Video {
   }
 
   Future<Null> loadController() async {
-    controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    // Se o vídeo já foi pré-carregado (VideoCacheService.prefetch), toca
+    // direto do arquivo local — mais rápido e não depende da rede estar
+    // boa nesse instante. Senão, cai pro streaming normal.
+    final cachedFile = await VideoCacheService.instance.getCachedFileIfExists(url);
+    controller = cachedFile != null
+        ? VideoPlayerController.file(cachedFile)
+        : VideoPlayerController.networkUrl(Uri.parse(url));
     await controller?.initialize();
     controller?.setLooping(true);
   }
