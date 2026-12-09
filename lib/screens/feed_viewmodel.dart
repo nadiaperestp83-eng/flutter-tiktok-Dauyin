@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:tiktok_flutter/data/videos_supabase.dart';
+import 'package:tiktok_flutter/services/video_cache_service.dart';
 import 'package:stacked/stacked.dart';
 import 'package:video_player/video_player.dart';
 
@@ -82,6 +83,10 @@ class FeedViewModel extends BaseViewModel {
     prevVideo = index;
     notifyListeners();
 
+    // Pré-carrega só o PRÓXIMO vídeo (não baixa a lista toda) — é o que foi
+    // pedido: deixar ele pronto no cache antes do usuário chegar nele.
+    _prefetchNext(index);
+
     print(index);
   }
 
@@ -95,6 +100,19 @@ class FeedViewModel extends BaseViewModel {
       }
       video.controller?.play();
       notifyListeners();
+      _prefetchNext(index);
+    }
+  }
+
+  /// Dispara o download em segundo plano do vídeo seguinte ao [index], pra
+  /// ele já estar em cache local quando o usuário chegar lá (ver
+  /// VideoCacheService e Video.loadController). Não baixa mais que um de
+  /// cada vez, de propósito — vídeo é pesado, e cachear vários ao mesmo
+  /// tempo gastaria dados à toa num 4G instável.
+  void _prefetchNext(int index) {
+    final nextIndex = index + 1;
+    if (videoSource!.listVideos.length > nextIndex) {
+      VideoCacheService.instance.prefetch(videoSource!.listVideos[nextIndex].url);
     }
   }
 
