@@ -39,24 +39,57 @@ class VideoUploadService {
       throw StateError('Usuário não autenticado.');
     }
 
-    onProgress?.call('Comprimindo vídeo...', 0.0);
-    final subscription = VideoCompress.compressProgress$.subscribe((progress) {
-      onProgress?.call('Comprimindo vídeo...', (progress / 100).clamp(0.0, 1.0));
-    });
+    final originalSizeBytes = await File(videoPath).length();
+    final originalSizeMB = originalSizeBytes / (1024 * 1024);
 
-    MediaInfo? info;
-    try {
-      info = await VideoCompress.compressVideo(
-        videoPath,
-        quality: VideoQuality.MediumQuality,
-        deleteOrigin: false,
-        includeAudio: true,
+    String compressedPath;
+    if (originalSizeMB < 3) {
+      // Já é pequeno (vídeo curto de 15s, bitrate baixo) — recomprimir só
+      // gastaria tempo/bateria à toa pra economizar quase nada. Sobe como
+      // está.
+      compressedPath = videoPath;
+      onProgress?.call(
+        'Vídeo já é leve (${originalSizeMB.toStringAsFixed(1)}MB) — pulando compressão...',
+        0.3,
       );
-    } finally {
-      subscription.unsubscribe();
-    }
+    } else {
+      // Quanto mais pesado o arquivo original, mais agressiva a compressão —
+      // um vídeo de celular em 4K/60fps ganha muito mais com uma qualidade
+      // mais baixa do que um que já veio razoável.
+      final quality = originalSizeMB > 25
+          ? VideoQuality.LowQuality
+          : VideoQuality.MediumQuality;
 
-    final compressedPath = info?.path ?? videoPath;
+      onProgress?.call('Comprimindo vídeo...', 0.0);
+      final subscription = VideoCompress.compressProgress$.subscribe((progress) {
+        onProgress?.call('Comprimindo vídeo...', (progress / 100).clamp(0.0, 1.0));
+      });
+
+      MediaInfo? info;
+      try {
+        info = await VideoCompress.compressVideo(
+          videoPath,
+          quality: quality,
+          deleteOrigin: false,
+          includeAudio: true,
+        );
+      } finally {
+        subscription.unsubscribe();
+      }
+
+      compressedPath = info?.path ?? videoPath;
+
+      final compressedSizeBytes = info?.filesize ?? await File(compressedPath).length();
+      final compressedSizeMB = compressedSizeBytes / (1024 * 1024);
+      final reductionPct = originalSizeMB > 0
+          ? (100 - (compressedSizeMB / originalSizeMB * 100)).clamp(0, 100)
+          : 0;
+      onProgress?.call(
+        '${originalSizeMB.toStringAsFixed(1)}MB → ${compressedSizeMB.toStringAsFixed(1)}MB '
+        '(-${reductionPct.toStringAsFixed(0)}%)',
+        0.3,
+      );
+    }
 
     onProgress?.call('Gerando capa...', 0.3);
     final thumbnailFile = await VideoCompress.getFileThumbnail(
