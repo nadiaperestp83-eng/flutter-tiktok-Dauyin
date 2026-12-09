@@ -42,6 +42,8 @@ dependencies:
   path_provider: ^2.1.4
   # Escolher um áudio já existente na biblioteca/arquivos do próprio usuário.
   file_picker: ^13.3.2
+  # Cache local de vídeo (pré-carregamento do próximo vídeo do feed).
+  flutter_cache_manager: ^3.4.7
 
 dev_dependencies:
   flutter_test:
