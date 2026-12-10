@@ -178,6 +178,7 @@ class _ActionsToolbarState extends State<ActionsToolbar> {
     VoidCallback? onTap,
   }) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
           margin: EdgeInsets.only(top: 15.0),
@@ -200,6 +201,7 @@ class _ActionsToolbarState extends State<ActionsToolbar> {
 
   Widget _getFollowAction({required String pictureUrl}) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: _openAuthorProfile,
       child: Container(
           margin: EdgeInsets.symmetric(vertical: 10.0),
