@@ -66,6 +66,7 @@ class BottomBar extends StatelessWidget {
                 width: 15,
               ),
               GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const RecordVideoScreen()),
                 ),
@@ -88,6 +89,11 @@ class BottomBar extends StatelessWidget {
 
   Widget menuButton(String text, IconData icon, int index) {
     return GestureDetector(
+        // Sem isso, o toque só "conta" se acertar exatamente em cima do
+        // ícone/texto pintado — a área ao redor (a maior parte do botão)
+        // fica transparente e não responde, daí a sensação de precisar
+        // tocar várias vezes até acertar o pixel certo.
+        behavior: HitTestBehavior.opaque,
         onTap: () {
           GetIt.instance<FeedViewModel>().setActualScreen(index);
         },
