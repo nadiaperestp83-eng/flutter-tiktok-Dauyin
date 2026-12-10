@@ -81,25 +81,80 @@ class SocialService {
     }
   }
 
+  /// Busca TODOS os comentários do vídeo (raiz + respostas numa lista só —
+  /// quem chama monta a árvore pelo campo parent_comment_id, ver
+  /// CommentsSheet._buildTree). Inclui também se o usuário logado já
+  /// curtiu cada um, pra não precisar de uma consulta por comentário.
   Future<List<Map<String, dynamic>>> getComments(String videoId) async {
     final rows = await _client
         .from('comments')
-        .select('id, content, created_at, profiles(username, avatar_url)')
+        .select(
+          'id, content, created_at, parent_comment_id, likes_count, '
+          'profiles(username, avatar_url)',
+        )
         .eq('video_id', videoId)
         .order('created_at');
-    return (rows as List)
-        .map((row) => Map<String, dynamic>.from(row as Map))
-        .toList();
+
+    final comments =
+        (rows as List).map((row) => Map<String, dynamic>.from(row as Map)).toList();
+
+    final uid = currentUserId;
+    if (uid != null && comments.isNotEmpty) {
+      final likedRows = await _client
+          .from('comment_likes')
+          .select('comment_id')
+          .eq('user_id', uid)
+          .inFilter('comment_id', comments.map((c) => c['id']).toList());
+      final likedIds = (likedRows as List).map((r) => r['comment_id']).toSet();
+      for (final c in comments) {
+        c['liked_by_me'] = likedIds.contains(c['id']);
+      }
+    } else {
+      for (final c in comments) {
+        c['liked_by_me'] = false;
+      }
+    }
+
+    return comments;
   }
 
-  Future<void> addComment(String videoId, String content) async {
+  /// [parentCommentId] presente = é uma resposta a outro comentário.
+  Future<void> addComment(
+    String videoId,
+    String content, {
+    String? parentCommentId,
+  }) async {
     final uid = currentUserId;
     if (uid == null) throw StateError('Usuário não autenticado.');
     await _client.from('comments').insert({
       'video_id': videoId,
       'user_id': uid,
       'content': content,
+      if (parentCommentId != null) 'parent_comment_id': parentCommentId,
     });
+  }
+
+  /// Alterna curtida num comentário e devolve o novo estado.
+  Future<bool> toggleCommentLike(String commentId) async {
+    final uid = currentUserId;
+    if (uid == null) throw StateError('Usuário não autenticado.');
+
+    final existing = await _client
+        .from('comment_likes')
+        .select('id')
+        .eq('comment_id', commentId)
+        .eq('user_id', uid)
+        .maybeSingle();
+
+    if (existing != null) {
+      await _client.from('comment_likes').delete().eq('id', existing['id'] as String);
+      return false;
+    } else {
+      await _client
+          .from('comment_likes')
+          .insert({'comment_id': commentId, 'user_id': uid});
+      return true;
+    }
   }
 
   /// Seguidores, seguindo e soma de curtidas em todos os vídeos do usuário —
